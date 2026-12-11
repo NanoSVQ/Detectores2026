@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0c10">
+<meta name="version" content="20261211">
+<title>Detectores 2026 · Visitas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300e5ff'/%3E%3Cstop offset='1' stop-color='%2300e5ff' stop-opacity='0.4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='18' fill='%230a0c10'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10; --panel:#11151c; --panel2:#161b24; --line:#232a36; --line2:#2e3747;
+  --text:#e9eef6; --muted:#8a95a8; --dim:#5a6478; --accent:#00e5ff;
+  --ins:#22c55e; --ins-bg:rgba(34,197,94,.14);
+  --vis:#f5a524; --vis-bg:rgba(245,165,36,.14);
+  --nse:#f05252; --nse-bg:rgba(240,82,82,.14);
+  --pend:#7b8699; --pend-bg:rgba(123,134,153,.12);
+  --radius:14px;
+  --mono:'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display:'Syne', system-ui, sans-serif;
+  --sans:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.4;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+
+/* ---- Topbar ---- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(10,12,16,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.topbar .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#00e5ff 0%,rgba(0,229,255,.4) 100%);display:grid;place-items:center;font-family:'Syne',system-ui,sans-serif;font-weight:800;font-size:15px;color:#0a0c10;box-shadow:0 0 24px rgba(0,229,255,.35);flex:none}
+.brand-text{font-family:'Syne',system-ui,sans-serif;font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text .sub{font-family:'Space Mono',ui-monospace,monospace;font-size:9px;color:#5a6478;text-transform:uppercase;letter-spacing:.2em;display:block;margin-top:1px;font-weight:400}
+.sync{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:11px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sync .dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.sync.ok .dot{background:var(--ins)}
+.sync.cola .dot{background:var(--vis)}
+.sync.error .dot{background:var(--nse)}
+.sync.busy .dot{background:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.3}}
+
+/* ---- Tabs ---- */
+.tabs{display:flex;gap:4px;padding:10px 0 0}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:10px 4px;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
+.tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:4px;border-radius:9px;background:var(--vis);color:#1a1205;font-size:11px;font-family:var(--mono);line-height:18px}
+main{padding:14px 0 120px}
+section[hidden]{display:none!important}
+
+/* ---- Common ---- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+.label{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2);font-weight:600;cursor:pointer;text-decoration:none;color:var(--text)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#04161a}
+.btn.danger{border-color:rgba(240,82,82,.5);color:#ff9b9b}
+.btn:disabled{opacity:.5;cursor:default}
+.field{display:block;margin-bottom:14px}
+.field span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input,.field textarea,select.input,input.input{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:#0d1117;color:var(--text)}
+.field input:focus,textarea:focus,input.input:focus,select.input:focus{outline:2px solid rgba(0,229,255,.45);outline-offset:1px;border-color:transparent}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.banner{border:1px solid rgba(0,229,255,.35);background:rgba(0,229,255,.06);border-radius:var(--radius);padding:14px;margin-bottom:14px}
+.banner.warn{border-color:rgba(240,82,82,.45);background:rgba(240,82,82,.07)}
+.banner p{margin:0 0 10px}
+
+/* ---- Progress ---- */
+.progreso .cifras{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 10px}
+.progreso .grande{font-family:var(--display);font-size:30px;font-weight:800;letter-spacing:-.01em}
+.progreso .grande small{font-family:var(--sans);font-size:14px;font-weight:500;color:var(--muted);margin-left:6px}
+.barra{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--line)}
+.barra i{display:block;height:100%}
+.barra .ins{background:var(--ins)} .barra .vis{background:var(--vis)} .barra .nse{background:var(--nse)}
+.leyenda{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.leyenda button{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 6px;text-align:left;cursor:pointer}
+.leyenda button[aria-pressed="true"]{border-color:var(--accent)}
+.leyenda b{display:block;font-family:var(--mono);font-size:18px}
+.leyenda span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.progreso .ruta{width:100%;margin-top:12px}
+.progreso .ruta svg{width:18px;height:18px}
+.leyenda span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+
+/* ---- Filters ---- */
+.filtros{margin:14px 0 6px;display:grid;gap:10px}
+.fila-filtros{display:flex;gap:8px}
+.fila-filtros select{flex:0 0 120px}
+.fila-filtros input{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+.chip[aria-pressed="true"]{background:rgba(0,229,255,.12);border-color:var(--accent);color:var(--text)}
+.chip em{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);margin-left:5px}
+
+/* ---- Street + dwelling ---- */
+.calle{margin-top:22px}
+.calle-h{display:flex;align-items:center;gap:10px;padding:0 2px 8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.calle-h h3{margin:0;font-size:17px;font-weight:700}
+.calle-h .meta{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.calle-h .tit{flex:1;min-width:0}
+.calle-h .cuenta{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.calle-h .cuenta.completa{color:var(--ins)}
+.ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);flex:none}
+.ico svg{width:18px;height:18px}
+.viv{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c,var(--pend));border-radius:var(--radius);padding:12px 12px 10px;margin-bottom:10px}
+.viv.est-ins{--c:var(--ins)} .viv.est-vis{--c:var(--vis)} .viv.est-nse{--c:var(--nse)} .viv.est-pend{--c:var(--pend)}
+.viv-top{display:flex;align-items:flex-start;gap:12px}
+.num{font-family:var(--display);font-weight:800;font-size:24px;line-height:1;min-width:54px;padding-top:2px}
+.num small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--muted);margin-top:4px;line-height:1.2}
+.who{flex:1;min-width:0}
+.who .nombre{font-weight:600;font-size:16px}
+.who .sub{font-size:13px;color:var(--muted)}
+.pill{flex:none;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--b);color:var(--c);white-space:nowrap}
+.pill.est-ins{--c:var(--ins);--b:var(--ins-bg)} .pill.est-vis{--c:var(--vis);--b:var(--vis-bg)} .pill.est-nse{--c:var(--nse);--b:var(--nse-bg)} .pill.est-pend{--c:#aab3c2;--b:var(--pend-bg)}
+.contacto{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.contacto a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 11px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--text);text-decoration:none;font-size:13px;font-family:var(--mono)}
+.contacto svg{width:15px;height:15px;color:var(--accent)}
+.nota{margin:10px 0 0;font-size:13px;color:#ffd58a;background:rgba(245,165,36,.08);border-radius:8px;padding:7px 9px}
+.ultimo{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.ultimo .cola{color:var(--vis);font-weight:600}
+.botones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+.botones button{min-height:56px;border-radius:11px;border:1.5px solid var(--line2);background:var(--panel2);font-weight:700;font-size:14px;line-height:1.15;cursor:pointer;padding:6px 4px;color:var(--text)}
+.botones button small{display:block;font-weight:500;font-size:11px;color:var(--muted);margin-top:2px}
+.botones .b-vis{border-color:rgba(245,165,36,.45)} .botones .b-nse{border-color:rgba(240,82,82,.45)} .botones .b-ins{border-color:rgba(34,197,94,.5)}
+.botones .b-vis[aria-pressed="true"]{background:var(--vis);color:#1d1404;border-color:var(--vis)}
+.botones .b-nse[aria-pressed="true"]{background:var(--nse);color:#200606;border-color:var(--nse)}
+.botones .b-ins[aria-pressed="true"]{background:var(--ins);color:#04170b;border-color:var(--ins)}
+.botones button[aria-pressed="true"] small{color:inherit;opacity:.8}
+.botones button:active{transform:scale(.98)}
+details.mas{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+details.mas summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0;list-style:none}
+details.mas summary::-webkit-details-marker{display:none}
+details.mas summary::before{content:"▸ ";color:var(--dim)}
+details.mas[open] summary::before{content:"▾ "}
+details.mas textarea{width:100%;min-height:76px;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line2);background:#0d1117;resize:vertical}
+details.mas .acc{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+
+/* ---- Summary table ---- */
+table.res{width:100%;border-collapse:collapse;font-size:13px}
+table.res th,table.res td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono)}
+table.res th:first-child,table.res td:first-child{text-align:left;font-family:var(--sans)}
+table.res th{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:400}
+table.res tr.grupo td{background:var(--panel2);font-weight:700;color:var(--text)}
+table.res td.c-ins{color:var(--ins)} table.res td.c-vis{color:var(--vis)} table.res td.c-nse{color:var(--nse)}
+
+/* ---- Upgrades ---- */
+.up-list{list-style:none;padding:0;margin:14px 0 0}
+.up-list li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.up-list li p{margin:0;flex:1;white-space:pre-wrap}
+.up-list li time{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);margin-bottom:2px}
+.up-list button{background:none;border:0;color:var(--dim);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+
+/* ---- Toast ---- */
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140%);transition:transform .22s ease,visibility .22s;visibility:hidden;z-index:50;width:min(560px,calc(100% - 24px));background:#1b2230;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+#toast p{margin:0;flex:1;font-size:14px}
+#toast button{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+@media (max-width:420px){.num{font-size:21px;min-width:46px}.botones button{font-size:13px}.leyenda b{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap bar">
+    <div class="brand">
+      <div class="brand-mark">D</div>
+      <div class="brand-text">
+        DETECTORES 2026
+        <span class="sub">El Viso del Alcor</span>
+      </div>
+    </div>
+    <button class="sync" id="sync" type="button" title="Sincronizar ahora"><span class="dot"></span><span id="syncTxt">—</span></button>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="visitas" aria-selected="true">Visitas</button>
+      <button class="tab" role="tab" data-tab="resumen" aria-selected="false">Resumen</button>
+      <button class="tab" role="tab" data-tab="upgrades" aria-selected="false">Upgrades</button>
+      <button class="tab" role="tab" data-tab="ajustes" aria-selected="false">Ajustes</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- VISITAS -->
+  <section id="tab-visitas" role="tabpanel">
+    <div id="avisos"></div>
+    <div class="card progreso" id="progreso"></div>
+    <div class="filtros">
+      <div class="fila-filtros">
+        <select class="input" id="fTanda" aria-label="Tanda"></select>
+        <input class="input" id="fBuscar" type="search" placeholder="Nombre, calle o nº" autocomplete="off">
+      </div>
+      <div class="chips" id="fGrupos" aria-label="Zona"></div>
+    </div>
+    <div id="lista"></div>
+  </section>
+
+  <!-- RESUMEN -->
+  <section id="tab-resumen" role="tabpanel" hidden>
+    <div class="card" id="resumen"></div>
+  </section>
+
+  <!-- UPGRADES -->
+  <section id="tab-upgrades" role="tabpanel" hidden>
+    <div class="card">
+      <div class="label">Ideas y preguntas para próximas versiones</div>
+      <form id="upForm" style="margin-top:12px">
+        <label class="field"><span>Nueva idea</span>
+          <textarea id="upTexto" rows="3" placeholder="Ej.: poder adjuntar una foto del detector instalado"></textarea>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" type="submit">Añadir</button>
+          <button class="btn" type="button" id="upExport">Exportar TXT</button>
+        </div>
+      </form>
+      <ul class="up-list" id="upLista"></ul>
+    </div>
+  </section>
+
+  <!-- AJUSTES -->
+  <section id="tab-ajustes" role="tabpanel" hidden>
+    <form class="card" id="cfgForm" autocomplete="off">
+      <div class="label" style="margin-bottom:12px">Conexión con la hoja</div>
+      <label class="field"><span>URL de la aplicación web de Apps Script</span>
+        <input id="cfgUrl" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/…/exec" required>
+      </label>
+      <label class="field"><span>Clave de acceso</span>
+        <input id="cfgClave" type="password" required>
+      </label>
+      <label class="field"><span>Tu nombre (queda registrado en cada visita)</span>
+        <input id="cfgUsuario" type="text" maxlength="60" placeholder="Ej.: Ana" required>
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn primary" type="submit">Guardar y probar</button>
+        <span id="cfgRes" class="small muted"></span>
+      </div>
+    </form>
+    <div class="card" style="margin-top:14px">
+      <div class="label" style="margin-bottom:10px">Datos en este móvil</div>
+      <p class="small muted" style="margin-top:0">El listado se guarda en el móvil para poder seguir marcando visitas sin cobertura. Los cambios sin enviar se mandan solos al recuperar la conexión.</p>
+      <p class="small" id="datosInfo"></p>
+      <button class="btn danger" type="button" id="borrarDatos">Borrar datos de este móvil</button>
+    </div>
+    <p class="small muted" style="text-align:center;margin-top:18px;font-family:var(--mono)">versión 20261211</p>
+  </section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"><p id="toastTxt"></p><button id="toastBtn" type="button" hidden>Deshacer</button></div>
+
+<script>
+'use strict';
+const VERSION = '20261211';
+const PROMPT_ORIGINAL = `En la misma hoja de calculo de drive, crea una hoja nueva y vuelca todo el conjunto este de calles del listado completo. Haz el trabajo necesario para dejarlo a fin de usarlo de forma que vamos a crear un HTML accesible mediante un repositorio de Github y cuando vayamos a ir haciendo las visitas, ir indicando en el html, que la vivienda ha sido visitada (lo que significa que se ha ido pero no se instalo el detector), no se encuentra, o detector instalado. Crea ya el HTML y el codigo para el app script de la hoja de calculo de drive. Inicialmente la hoja que ya esta creada es la primera tanda que va a ser visitadas e instalada`;
+
+const LS = { cfg:'det26_cfg', cache:'det26_cache', cola:'det26_cola', filtros:'det26_filtros', upgrades:'det26_upgrades' };
+const ESTADOS = {
+  'Pendiente':          { clase:'pend', corto:'Pendiente', color:'var(--pend)' },
+  'Visitada':           { clase:'vis',  corto:'Visitada',  color:'var(--vis)'  },
+  'No se encuentra':    { clase:'nse',  corto:'No se encuentra', color:'var(--nse)' },
+  'Detector instalado': { clase:'ins',  corto:'Instalado', color:'var(--ins)'  }
+};
+const ORDEN_ESTADOS = ['Detector instalado','Visitada','No se encuentra','Pendiente'];
+const ICON = {
+  tel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+  mapa:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>'
+};
+
+/* ---------- Almacenamiento local ---------- */
+function leer(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function guardar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let cfg      = leer(LS.cfg, { url:'', clave:'', usuario:'' });
+let cache    = leer(LS.cache, { viviendas:[], sync:null });
+let cola     = leer(LS.cola, []);
+let filtros  = Object.assign({ tanda:'', grupo:'todos', estado:'todas', q:'' }, leer(LS.filtros, {}));
+let upgrades = leer(LS.upgrades, []);
+let sincronizando = false;
+let ultimoError = null;
+const abiertos = new Set();
+const borradores = {};
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
+const sinAcentos = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const MINUS = new Set(['de','del','la','las','los','y']);
+function titulo(s){
+  return String(s ?? '').toLowerCase().split(/(\s+|-)/).map((p,i) => (i>0 && MINUS.has(p)) ? p : p.charAt(0).toUpperCase() + p.slice(1)).join('');
+}
+function nombreCompleto(v){ return [titulo(v.nombre), titulo(v.apellidos)].filter(Boolean).join(' '); }
+function portal(v){ return [v.numero, v.piso].filter(x => String(x ?? '').trim() !== '').join(' '); }
+function telefonos(t){ return String(t ?? '').split('/').map(x => x.replace(/\D/g,'')).filter(x => x.length >= 6); }
+function fmtTel(t){ return t.length === 9 ? t.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3') : t; }
+function mapsUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', El Viso del Alcor'); }
+function punto(v){ return (typeof v.lat === 'number' && typeof v.lon === 'number' && !isNaN(v.lat)) ? `${v.lat.toFixed(5)},${v.lon.toFixed(5)}` : `${v.calle} ${portal(v)}, El Viso del Alcor`; }
+function comoLlegarUrl(v){ return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(punto(v)); }
+/** Ruta a pie desde donde estés por las próximas paradas pendientes (máximo 10, el límite de Google Maps). */
+function rutaPendientes(lista){
+  const paradas = [];
+  for (const v of lista){
+    if (v.estado !== 'Pendiente') continue;
+    const p = punto(v);
+    if (!paradas.includes(p)) paradas.push(p);
+    if (paradas.length === 10) break;
+  }
+  if (!paradas.length) return null;
+  const destino = paradas[paradas.length - 1], intermedias = paradas.slice(0, -1);
+  let url = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=' + encodeURIComponent(destino);
+  if (intermedias.length) url += '&waypoints=' + intermedias.map(encodeURIComponent).join('%7C');
+  return { url, n: paradas.length };
+}
+function fmtFecha(iso){
+  if(!iso) return '';
+  const d = new Date(iso); if(isNaN(d)) return '';
+  const hoy = new Date(); const ayer = new Date(); ayer.setDate(hoy.getDate()-1);
+  const hm = d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+  if (d.toDateString() === hoy.toDateString()) return 'hoy ' + hm;
+  if (d.toDateString() === ayer.toDateString()) return 'ayer ' + hm;
+  return d.toLocaleDateString('es-ES', { day:'2-digit', month:'2-digit' }) + ' ' + hm;
+}
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+/* ---------- Datos efectivos (servidor + cambios sin enviar) ---------- */
+function efectivas(){
+  const mapa = new Map(cache.viviendas.map(v => [v.id, Object.assign({}, v, { enCola:false })]));
+  for (const c of cola){
+    const v = mapa.get(c.id); if(!v) continue;
+    if (c.estado !== v.estado){ v.estado = c.estado; v.fechaEstado = c.cuando; v.registradoPor = c.usuario; }
+    if (typeof c.observaciones === 'string') v.observaciones = c.observaciones;
+    v.enCola = true;
+  }
+  return [...mapa.values()].sort((a,b) => (num(a.tanda)-num(b.tanda)) || (num(a.orden)-num(b.orden)));
+}
+function contar(lista){
+  const n = { total:lista.length, 'Pendiente':0, 'Visitada':0, 'No se encuentra':0, 'Detector instalado':0 };
+  lista.forEach(v => { n[ESTADOS[v.estado] ? v.estado : 'Pendiente']++; });
+  return n;
+}
+
+/* ---------- API (Apps Script) ---------- */
+async function api(accion, datos){
+  if (!cfg.url) throw Object.assign(new Error('Falta la URL del Apps Script'), { config:true });
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 25000);
+  try{
+    const r = await fetch(cfg.url, {
+      method:'POST',
+      headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ accion, clave: cfg.clave }, datos || {})),
+      redirect:'follow', signal: ctrl.signal
+    });
+    if (!r.ok) throw new Error('El servidor respondió ' + r.status);
+    let j;
+    try { j = await r.json(); } catch(e){ throw Object.assign(new Error('La URL no devuelve datos de la hoja. Revisa que sea la de la aplicación web (termina en /exec).'), { config:true }); }
+    if (!j.ok) throw Object.assign(new Error(j.error || 'Error del servidor'), { servidor:true, config: /clave/i.test(j.error || '') });
+    return j;
+  } catch(e){
+    if (e.name === 'AbortError') throw new Error('Sin respuesta del servidor');
+    if (e instanceof TypeError) throw new Error('Sin conexión');
+    throw e;
+  } finally { clearTimeout(t); }
+}
+
+async function sincronizar(){
+  if (sincronizando || !cfg.url) { pintarSync(); return; }
+  sincronizando = true; pintarSync();
+  try{
+    if (cola.length){
+      const lote = cola.slice();
+      const r = await api('lote', { cambios: lote });
+      const hechos = new Set();
+      let ignorados = 0, fallidos = [];
+      (r.resultados || []).forEach((res, k) => {
+        const c = lote[k]; if(!c) return;
+        if (res.ok || res.permanente) hechos.add(c.uid);
+        if (res.ignorado) ignorados++;
+        if (!res.ok) fallidos.push(res.error);
+      });
+      cola = cola.filter(c => !hechos.has(c.uid)); guardar(LS.cola, cola);
+      if (ignorados) toast(ignorados === 1 ? 'Un cambio hecho sin conexión no se aplicó: otra persona actualizó esa vivienda después.' : ignorados + ' cambios hechos sin conexión no se aplicaron: otra persona actualizó esas viviendas después.');
+      else if (fallidos.length) toast('No se pudo guardar: ' + fallidos[0]);
+    }
+    const l = await api('listar');
+    cache = { viviendas: l.viviendas || [], sync: new Date().toISOString() };
+    guardar(LS.cache, cache);
+    ultimoError = null;
+  } catch(e){
+    ultimoError = e;
+  } finally {
+    sincronizando = false;
+    pintarTodo();
+  }
+}
+
+/* ---------- Cambios de estado ---------- */
+function encolar(cambio){
+  cola.push(Object.assign({ uid: uid(), cuando: new Date().toISOString(), usuario: cfg.usuario }, cambio));
+  guardar(LS.cola, cola);
+}
+function viviendaEfectiva(id){ return efectivas().find(v => v.id === id); }
+
+function marcar(id, estado){
+  if (!cfg.usuario){ toast('Escribe tu nombre en Ajustes antes de marcar visitas.'); irA('ajustes'); return; }
+  const v = viviendaEfectiva(id); if(!v) return;
+  if (v.estado === estado) return;
+  const anterior = v.estado;
+  encolar({ id, estado });
+  pintarTodo();
+  toast(`${v.calle} ${portal(v)}: ${ESTADOS[estado].corto}`, () => { encolar({ id, estado: anterior }); pintarTodo(); sincronizar(); });
+  sincronizar();
+}
+function guardarNota(id){
+  if (!cfg.usuario){ toast('Escribe tu nombre en Ajustes antes de guardar notas.'); irA('ajustes'); return; }
+  const v = viviendaEfectiva(id); if(!v) return;
+  const texto = (borradores[id] ?? v.observaciones ?? '').trim();
+  encolar({ id, estado: v.estado, observaciones: texto });
+  delete borradores[id];
+  pintarTodo(); toast('Observación guardada'); sincronizar();
+}
+
+/* ---------- Pintado: estado de sincronización ---------- */
+function pintarSync(){
+  const el = $('#sync'), tx = $('#syncTxt');
+  el.className = 'sync';
+  if (!cfg.url){ tx.textContent = 'Sin configurar'; el.classList.add('error'); }
+  else if (sincronizando){ tx.textContent = 'Sincronizando…'; el.classList.add('busy'); }
+  else if (ultimoError){ tx.textContent = cola.length ? cola.length + ' sin enviar' : (ultimoError.config ? 'Revisa ajustes' : 'Sin conexión'); el.classList.add(cola.length ? 'cola' : 'error'); }
+  else if (cola.length){ tx.textContent = cola.length + ' sin enviar'; el.classList.add('cola'); }
+  else if (cache.sync){ tx.textContent = 'Al día · ' + new Date(cache.sync).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); el.classList.add('ok'); }
+  else { tx.textContent = 'Sin datos'; }
+}
+
+/* ---------- Pintado: Visitas ---------- */
+function tandas(lista){ return [...new Set(lista.map(v => String(v.tanda)))].sort((a,b)=>num(a)-num(b)); }
+
+function pintarVisitas(){
+  const todas = efectivas();
+  const ts = tandas(todas);
+  if (filtros.tanda && filtros.tanda !== 'todas' && !ts.includes(filtros.tanda)) filtros.tanda = '';
+  if (filtros.tanda === 'todas' && ts.length <= 1) filtros.tanda = '';
+  if (!filtros.tanda) filtros.tanda = ts[0] || 'todas';
+
+  // Avisos
+  const av = [];
+  if (!cfg.url) av.push(`<div class="banner"><p><b>Falta conectar la app con la hoja.</b> Pega la URL del Apps Script y la clave en Ajustes.</p><button class="btn primary" data-ir="ajustes">Ir a Ajustes</button></div>`);
+  else if (ultimoError && ultimoError.config) av.push(`<div class="banner warn"><p><b>No se pudo leer la hoja:</b> ${esc(ultimoError.message)}</p><button class="btn" data-ir="ajustes">Revisar Ajustes</button></div>`);
+  else if (!cfg.usuario) av.push(`<div class="banner"><p>Escribe tu nombre en Ajustes para que quede registrado quién hace cada visita.</p><button class="btn" data-ir="ajustes">Ir a Ajustes</button></div>`);
+  $('#avisos').innerHTML = av.join('');
+
+  // Tanda
+  $('#fTanda').innerHTML = ts.map(t => `<option value="${esc(t)}">Tanda ${esc(t)}</option>`).join('') + (ts.length > 1 ? '<option value="todas">Todas las tandas</option>' : '');
+  $('#fTanda').value = filtros.tanda;
+  $('#fTanda').hidden = ts.length <= 1;
+  const enTanda = todas.filter(v => filtros.tanda === 'todas' || String(v.tanda) === filtros.tanda);
+
+  // Grupos
+  const grupos = [];
+  enTanda.forEach(v => { if (!grupos.some(g => g.grupo === String(v.grupo))) grupos.push({ grupo:String(v.grupo), zona:v.zona }); });
+  if (filtros.grupo !== 'todos' && !grupos.some(g => g.grupo === filtros.grupo)) filtros.grupo = 'todos';
+  const chip = (val, txt, lista) => { const n = contar(lista); return `<button class="chip" data-grupo="${esc(val)}" aria-pressed="${filtros.grupo === val}">${esc(txt)}<em>${n['Detector instalado']}/${n.total}</em></button>`; };
+  $('#fGrupos').innerHTML = chip('todos', 'Todas', enTanda) + grupos.map(g => chip(g.grupo, `${g.grupo} · ${g.zona}`, enTanda.filter(v => String(v.grupo) === g.grupo))).join('');
+
+  const enGrupo = enTanda.filter(v => filtros.grupo === 'todos' || String(v.grupo) === filtros.grupo);
+
+  // Progreso
+  const n = contar(enGrupo);
+  const pct = k => n.total ? (n[k] / n.total * 100) : 0;
+  const leyenda = ['Pendiente','Visitada','No se encuentra','Detector instalado'].map(k =>
+    `<button data-estado="${esc(k)}" aria-pressed="${filtros.estado === k}" style="--c:${ESTADOS[k].color}"><b>${n[k]}</b><span>${esc(ESTADOS[k].corto)}</span></button>`).join('');
+  $('#progreso').innerHTML = `
+    <div class="label">${filtros.grupo !== 'todos' ? 'Zona ' + esc(filtros.grupo) + ' · ' + esc((enGrupo[0] || {}).zona || '') : (ts.length <= 1 ? 'Todas las zonas' : (filtros.tanda === 'todas' ? 'Todas las tandas' : 'Tanda ' + esc(filtros.tanda)))}</div>
+    <div class="cifras"><div class="grande">${n['Detector instalado']}<small>de ${n.total} instalados</small></div>
+      <div class="small muted">${n.total - n['Pendiente']} visitas hechas</div></div>
+    <div class="barra" aria-hidden="true"><i class="ins" style="width:${pct('Detector instalado')}%"></i><i class="vis" style="width:${pct('Visitada')}%"></i><i class="nse" style="width:${pct('No se encuentra')}%"></i></div>
+    <div class="leyenda">${leyenda}</div>
+    ${(() => { const r = rutaPendientes(enGrupo); return r
+      ? `<a class="btn primary ruta" href="${r.url}" target="_blank" rel="noopener">${ICON.mapa}Ruta a pie: próximas ${r.n} paradas pendientes</a>
+         <p class="small muted" style="margin:8px 0 0">Se abre en Google Maps desde donde estés, en el orden de la ruta${filtros.grupo === 'todos' ? '. Elige una zona para seguir solo su recorrido' : ''}. Al terminarlas, vuelve a pulsar para las siguientes.</p>`
+      : (n.total ? '<p class="small muted" style="margin:12px 0 0">No quedan viviendas pendientes aquí.</p>' : ''); })()}`;
+
+  // Lista
+  const q = sinAcentos(filtros.q.trim());
+  const visibles = enGrupo.filter(v =>
+    (filtros.estado === 'todas' || v.estado === filtros.estado) &&
+    (!q || sinAcentos([v.calle, portal(v), v.nombre, v.apellidos, v.telefono, v.id].join(' ')).includes(q)));
+
+  if (!cache.viviendas.length){
+    $('#lista').innerHTML = cfg.url ? `<div class="empty">${sincronizando ? 'Cargando viviendas…' : 'Todavía no hay datos. Pulsa el indicador de arriba para sincronizar.'}</div>` : '';
+    return;
+  }
+  if (!visibles.length){
+    $('#lista').innerHTML = `<div class="empty">No hay viviendas con estos filtros.${filtros.estado !== 'todas' ? '<br><br><button class="btn" data-estado="todas">Ver todas</button>' : ''}</div>`;
+    return;
+  }
+  const porCalle = [];
+  visibles.forEach(v => {
+    let g = porCalle[porCalle.length - 1];
+    if (!g || g.calle !== v.calle || String(g.grupo) !== String(v.grupo)){ g = { calle:v.calle, grupo:v.grupo, zona:v.zona, items:[] }; porCalle.push(g); }
+    g.items.push(v);
+  });
+
+  // Conserva el foco y el cursor si se estaba escribiendo
+  const foco = document.activeElement;
+  const focoId = foco && foco.matches && foco.matches('textarea[data-nota]') ? foco.dataset.nota : null;
+  const sel = focoId ? [foco.selectionStart, foco.selectionEnd] : null;
+
+  $('#lista').innerHTML = porCalle.map(g => {
+    const tot = enGrupo.filter(v => v.calle === g.calle && String(v.grupo) === String(g.grupo));
+    const ins = tot.filter(v => v.estado === 'Detector instalado').length;
+    return `<section class="calle">
+      <div class="calle-h">
+        <div class="tit"><h3>${esc(g.calle)}</h3><span class="meta">Zona ${esc(g.grupo)} · ${esc(g.zona)}</span></div>
+        <span class="cuenta ${ins === tot.length ? 'completa' : ''}">${ins}/${tot.length}</span>
+        <a class="ico" href="${mapsUrl(g.calle)}" target="_blank" rel="noopener" aria-label="Ver ${esc(g.calle)} en el mapa">${ICON.mapa}</a>
+      </div>
+      ${g.items.map(tarjeta).join('')}
+    </section>`;
+  }).join('');
+
+  if (focoId){
+    const t = document.querySelector(`textarea[data-nota="${CSS.escape(focoId)}"]`);
+    if (t){ t.focus(); try{ t.setSelectionRange(sel[0], sel[1]); }catch(e){} }
+  }
+}
+
+function tarjeta(v){
+  const e = ESTADOS[v.estado] || ESTADOS['Pendiente'];
+  const tels = telefonos(v.telefono);
+  const obs = borradores[v.id] ?? v.observaciones ?? '';
+  const boton = (estado, clase, txt, sub) =>
+    `<button type="button" class="${clase}" data-accion="marcar" data-id="${esc(v.id)}" data-estado="${esc(estado)}" aria-pressed="${v.estado === estado}">${txt}${sub ? `<small>${sub}</small>` : ''}</button>`;
+  const ultimo = v.estado !== 'Pendiente' || v.enCola
+    ? `<p class="ultimo">${esc(e.corto)}${v.fechaEstado ? ' · ' + esc(fmtFecha(v.fechaEstado)) : ''}${v.registradoPor ? ' · ' + esc(v.registradoPor) : ''}${v.enCola ? ' · <span class="cola">sin enviar</span>' : ''}</p>` : '';
+  return `<article class="viv est-${e.clase}" id="v-${esc(v.id)}">
+    <div class="viv-top">
+      <div class="num">${esc(v.numero)}${v.piso ? `<small>${esc(v.piso)}</small>` : ''}</div>
+      <div class="who"><div class="nombre">${esc(nombreCompleto(v)) || '<span class="muted">Sin nombre</span>'}</div><div class="sub">${esc(v.calle)} ${esc(portal(v))}</div></div>
+      <span class="pill est-${e.clase}">${esc(e.corto)}</span>
+    </div>
+    <div class="contacto">
+      ${tels.map(t => `<a href="tel:${t}">${ICON.tel}${fmtTel(t)}</a>`).join('')}
+      <a href="${comoLlegarUrl(v)}" target="_blank" rel="noopener">${ICON.mapa}Cómo llegar</a>
+    </div>
+    ${v.notas ? `<p class="nota">${esc(v.notas)}</p>` : ''}
+    ${ultimo}
+    <div class="botones">
+      ${boton('Visitada', 'b-vis', 'Visitada', 'sin instalar')}
+      ${boton('No se encuentra', 'b-nse', 'No se encuentra', '')}
+      ${boton('Detector instalado', 'b-ins', 'Instalado', 'detector')}
+    </div>
+    <details class="mas" data-id="${esc(v.id)}" ${abiertos.has(v.id) ? 'open' : ''}>
+      <summary>Observaciones${v.observaciones ? ' · 1' : ''}</summary>
+      <textarea data-nota="${esc(v.id)}" maxlength="1000" placeholder="Ej.: volver por la tarde, vive en el bajo…">${esc(obs)}</textarea>
+      <div class="acc">
+        <button class="btn" type="button" data-accion="nota" data-id="${esc(v.id)}">Guardar observación</button>
+        ${v.estado !== 'Pendiente' ? `<button class="btn" type="button" data-accion="marcar" data-id="${esc(v.id)}" data-estado="Pendiente">Volver a pendiente</button>` : ''}
+      </div>
+    </details>
+  </article>`;
+}
+
+/* ---------- Pintado: Resumen ---------- */
+function pintarResumen(){
+  const todas = efectivas();
+  if (!todas.length){ $('#resumen').innerHTML = '<div class="empty">Sin datos todavía.</div>'; return; }
+  const ts = tandas(todas);
+  let html = '';
+  ts.forEach(t => {
+    const enT = todas.filter(v => String(v.tanda) === t);
+    const nT = contar(enT);
+    html += `<div class="label" style="margin:4px 0 8px">${ts.length > 1 ? 'Tanda ' + esc(t) + ' · ' : ''}${nT['Detector instalado']} de ${nT.total} instalados</div>
+      <table class="res"><thead><tr><th>Calle</th><th>Total</th><th>Inst.</th><th>Visit.</th><th>No enc.</th><th>Pend.</th></tr></thead><tbody>`;
+    const grupos = [...new Set(enT.map(v => String(v.grupo)))];
+    grupos.forEach(g => {
+      const enG = enT.filter(v => String(v.grupo) === g);
+      const nG = contar(enG);
+      html += fila(`Zona ${g} · ${enG[0].zona}`, nG, 'grupo');
+      [...new Set(enG.map(v => v.calle))].forEach(c => html += fila(c.replace(/^Calle /, ''), contar(enG.filter(v => v.calle === c)), ''));
+    });
+    html += fila('Total', nT, 'grupo') + '</tbody></table><div style="height:18px"></div>';
+  });
+  $('#resumen').innerHTML = html;
+  function fila(txt, n, cls){
+    return `<tr class="${cls}"><td>${esc(txt)}</td><td>${n.total}</td><td class="c-ins">${n['Detector instalado']}</td><td class="c-vis">${n['Visitada']}</td><td class="c-nse">${n['No se encuentra']}</td><td>${n['Pendiente']}</td></tr>`;
+  }
+}
+
+/* ---------- Pintado: Upgrades ---------- */
+function pintarUpgrades(){
+  $('#upLista').innerHTML = upgrades.length
+    ? upgrades.map((u, i) => `<li><p><time>${esc(new Date(u.fecha).toLocaleDateString('es-ES'))}</time>${esc(u.texto)}</p><button type="button" data-borrar-up="${i}" aria-label="Borrar">×</button></li>`).join('')
+    : '<li><p class="muted small">Aún no hay ideas guardadas.</p></li>';
+}
+function exportarUpgrades(){
+  const hoy = new Date();
+  const lineas = [
+    'CAMPAÑA DETECTORES 2026 · APP DE VISITAS',
+    'Versión ' + VERSION,
+    'Exportado: ' + hoy.toLocaleString('es-ES'),
+    '',
+    'PROMPT ORIGINAL',
+    '---------------',
+    PROMPT_ORIGINAL,
+    '',
+    `UPGRADES (${upgrades.length})`,
+    '------------',
+    ...(upgrades.length ? upgrades.map((u, i) => `${i+1}. [${new Date(u.fecha).toLocaleDateString('es-ES')}] ${u.texto}`) : ['(sin ideas guardadas)'])
+  ];
+  const blob = new Blob([lineas.join('\n')], { type:'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `detectores-upgrades-${hoy.toISOString().slice(0,10).replace(/-/g,'')}.txt`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* ---------- Pintado: Ajustes ---------- */
+function pintarAjustes(){
+  const ult = cache.sync ? new Date(cache.sync).toLocaleString('es-ES') : 'nunca';
+  $('#datosInfo').textContent = `${cache.viviendas.length} viviendas guardadas · ${cola.length} cambios sin enviar · última sincronización: ${ult}`;
+}
+
+function pintarTodo(){
+  pintarSync(); pintarVisitas(); pintarResumen(); pintarUpgrades(); pintarAjustes();
+  const b = document.querySelector('.tab[data-tab="visitas"]');
+  b.innerHTML = 'Visitas' + (cola.length ? `<span class="badge">${cola.length}</span>` : '');
+}
+
+/* ---------- Toast ---------- */
+let toastT = null;
+function toast(msg, deshacer){
+  const el = $('#toast'), btn = $('#toastBtn');
+  $('#toastTxt').textContent = msg;
+  btn.hidden = !deshacer;
+  btn.onclick = deshacer ? () => { el.classList.remove('show'); deshacer(); } : null;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(() => el.classList.remove('show'), deshacer ? 6000 : 3800);
+}
+
+/* ---------- Navegación ---------- */
+function irA(tab){
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+  document.querySelectorAll('main > section').forEach(s => s.hidden = s.id !== 'tab-' + tab);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Eventos ---------- */
+document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) irA(b.dataset.tab); });
+$('#sync').addEventListener('click', () => cfg.url ? sincronizar() : irA('ajustes'));
+
+document.body.addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]'); if (ir){ irA(ir.dataset.ir); return; }
+  const acc = e.target.closest('[data-accion]');
+  if (acc){
+    if (acc.dataset.accion === 'marcar') marcar(acc.dataset.id, acc.dataset.estado);
+    if (acc.dataset.accion === 'nota') guardarNota(acc.dataset.id);
+    return;
+  }
+  const est = e.target.closest('[data-estado]:not([data-accion])');
+  if (est){ const v = est.dataset.estado; filtros.estado = (filtros.estado === v ? 'todas' : v); guardar(LS.filtros, filtros); pintarVisitas(); return; }
+  const gr = e.target.closest('[data-grupo]');
+  if (gr){ filtros.grupo = gr.dataset.grupo; guardar(LS.filtros, filtros); pintarVisitas(); return; }
+  const bu = e.target.closest('[data-borrar-up]');
+  if (bu){ upgrades.splice(Number(bu.dataset.borrarUp), 1); guardar(LS.upgrades, upgrades); pintarUpgrades(); }
+});
+$('#lista').addEventListener('toggle', e => {
+  const d = e.target; if (!d.matches || !d.matches('details.mas')) return;
+  d.open ? abiertos.add(d.dataset.id) : abiertos.delete(d.dataset.id);
+}, true);
+$('#lista').addEventListener('input', e => { if (e.target.matches('textarea[data-nota]')) borradores[e.target.dataset.nota] = e.target.value; });
+$('#fTanda').addEventListener('change', e => { filtros.tanda = e.target.value; filtros.grupo = 'todos'; guardar(LS.filtros, filtros); pintarVisitas(); });
+$('#fBuscar').addEventListener('input', e => { filtros.q = e.target.value; pintarVisitas(); });
+
+$('#upForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('#upTexto').value.trim(); if (!t) return;
+  upgrades.unshift({ texto:t, fecha:new Date().toISOString() }); guardar(LS.upgrades, upgrades);
+  $('#upTexto').value = ''; pintarUpgrades(); toast('Idea guardada');
+});
+$('#upExport').addEventListener('click', exportarUpgrades);
+
+$('#cfgForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  cfg = { url: $('#cfgUrl').value.trim(), clave: $('#cfgClave').value, usuario: $('#cfgUsuario').value.trim() };
+  guardar(LS.cfg, cfg);
+  const res = $('#cfgRes'); res.textContent = 'Probando…';
+  try { await api('ping'); res.textContent = 'Conectado'; res.style.color = 'var(--ins)'; ultimoError = null; await sincronizar(); }
+  catch(err){ res.textContent = err.message; res.style.color = 'var(--nse)'; ultimoError = err; pintarSync(); }
+});
+let confirmarBorrado = false;
+$('#borrarDatos').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (!confirmarBorrado){
+    confirmarBorrado = true;
+    b.textContent = cola.length ? `Hay ${cola.length} cambios sin enviar. Pulsa otra vez para borrar igualmente` : 'Pulsa otra vez para confirmar';
+    setTimeout(() => { confirmarBorrado = false; b.textContent = 'Borrar datos de este móvil'; }, 5000);
+    return;
+  }
+  confirmarBorrado = false;
+  cache = { viviendas:[], sync:null }; cola = [];
+  guardar(LS.cache, cache); guardar(LS.cola, cola);
+  b.textContent = 'Borrar datos de este móvil';
+  pintarTodo(); toast('Datos borrados de este móvil');
+});
+
+window.addEventListener('online', sincronizar);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') sincronizar(); });
+setInterval(() => { if (document.visibilityState === 'visible') sincronizar(); }, 60000);
+
+/* ---------- Arranque ---------- */
+$('#cfgUrl').value = cfg.url; $('#cfgClave').value = cfg.clave; $('#cfgUsuario').value = cfg.usuario;
+$('#fBuscar').value = filtros.q;
+pintarTodo();
+if (!cfg.url) irA('ajustes'); else sincronizar();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
